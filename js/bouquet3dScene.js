@@ -55,6 +55,12 @@ const DEFAULT_COLORS = {
   // Stargazer lilies & lavender
   stargazer: [246, 104, 162], stargazerEdge: [255, 218, 234], anther: [208, 94, 48],
   lavender: [168, 126, 242], lavenderTip: [212, 182, 255], babysBreath: [246, 242, 252],
+  // Blue hydrangeas and bluebells, shaded for the bright glyphs on black
+  hydrangeaDeep: [38, 76, 206], hydrangeaBlue: [58, 128, 246],
+  hydrangeaSky: [102, 163, 252], hydrangeaMist: [146, 183, 255],
+  delphiniumDeep: [42, 86, 224], delphiniumSky: [88, 151, 252],
+  forgetMeNot: [78, 159, 255], bluebellDeep: [46, 84, 218], bluebellRim: [124, 172, 255],
+  blueLeaf: [66, 148, 128], blueRibbon: [82, 148, 242],
   // Shared foliage & accents
   stem: [78, 140, 98], leaf: [92, 163, 107], tie: [211, 157, 101], spark: [190, 150, 136],
 };
@@ -196,10 +202,10 @@ function addTie(points, color = 'tie', bands = 3, radius = .127) {
   }
 }
 
-function addSparks(points, random, color = 'spark', count = 32) {
+function addSparks(points, random, color = 'spark', count = 32, spread = .64) {
   for (let star = 0; star < count; star += 1) {
     const angle = random() * TURN;
-    const radius = .72 + .64 * random();
+    const radius = .72 + spread * random();
     points.push({
       x: Math.cos(angle) * radius, y: -.78 + random() * 2.1, z: Math.sin(angle) * radius,
       normal: { x: 0, y: 1, z: 0 }, color, shade: .28, visibleAt: .78 + star * .006,
@@ -463,7 +469,7 @@ function addTulip(scene, flower, start, random) {
 
 /* ---------- 5. Sakura Branch (arching woody branch + notched 5-petal cherry blossoms) ---------- */
 
-function addWoodSegment(points, from, to, rStart, rEnd, bend, startAt, span) {
+function addWoodSegment(points, from, to, rStart, rEnd, bend, startAt, span, color = 'bark') {
   const dist = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
   const steps = Math.max(16, Math.ceil(dist / .018));
   for (let i = 0; i <= steps; i += 1) {
@@ -481,7 +487,7 @@ function addWoodSegment(points, from, to, rStart, rEnd, bend, startAt, span) {
       points.push({
         x: cx + nx * r, y: cy + (s % 2 ? r * .3 : -r * .3), z: cz + nz * r,
         normal: { x: nx, y: .25, z: nz },
-        color: 'bark',
+        color,
         shade: .34 + .28 * t + .12 * (s / sides),
         visibleAt: startAt + span * t,
       });
@@ -787,6 +793,184 @@ function buildLilies(scene, random) {
   addSparks(scene.points, random, 'babysBreath', 30);
 }
 
+/* ---------- 7–8. Blue Hydrangeas and Bluebell Cascade ---------- */
+
+function addSmallBlossom(scene, flower, start, random, { petals, width, color, center, upBias }) {
+  const face = flowerFace(flower, upBias);
+  const phase = random() * TURN;
+  const growth = addGrowth(scene, flower, start, .22);
+  for (let petal = 0; petal < petals; petal += 1) {
+    const angle = phase + petal * TURN / petals;
+    const sine = Math.sin(angle);
+    const cosine = Math.cos(angle);
+    for (let row = 0; row <= 9; row += 1) {
+      const progress = row / 9;
+      const radial = flower.size * (.16 + .84 * progress);
+      const halfWidth = flower.size * width * Math.sin(Math.PI * progress) ** .6;
+      const lift = flower.size * (.18 * progress ** 2 + .14 * Math.sin(Math.PI * progress));
+      for (let column = -2; column <= 2; column += 1) {
+        const across = halfWidth * column / 2;
+        addOnFace(scene.points, face, radial * cosine - across * sine, radial * sine + across * cosine,
+          lift, color, .38 + .34 * progress, growth);
+      }
+    }
+  }
+  for (let sample = 0; sample < 16; sample += 1) {
+    const angle = sample * 2.399963;
+    const radius = flower.size * .24 * Math.sqrt(sample / 16);
+    addOnFace(scene.points, face, radius * Math.cos(angle), radius * Math.sin(angle),
+      flower.size * .23, center, .65, growth);
+  }
+}
+
+function addHydrangea(scene, head, start, random) {
+  const floretCount = 20;
+  const palette = ['hydrangeaDeep', 'hydrangeaBlue', 'hydrangeaSky', 'hydrangeaMist'];
+  for (let floret = 0; floret < floretCount; floret += 1) {
+    // Spread outward-facing florets evenly from just below the equator to the crown.
+    const height = -.25 + 1.25 * (floret + .5) / floretCount;
+    const spread = Math.sqrt(1 - height ** 2);
+    const tilt = head.tilt + floret * 2.399963;
+    const flower = {
+      x: head.x + head.size * spread * Math.sin(tilt),
+      y: head.y + head.size * height,
+      z: head.z + head.size * spread * Math.cos(tilt),
+      size: head.size * (.34 + random() * .08),
+      tilt,
+    };
+    const color = palette[Math.floor(floret * palette.length / floretCount)];
+    addSmallBlossom(scene, flower, start + .14 * floret / floretCount, random, {
+      petals: 4, width: .44, color, center: 'hydrangeaDeep', upBias: height / Math.max(spread, .05),
+    });
+  }
+}
+
+function addForgetMeNot(scene, flower, start, random) {
+  addSmallBlossom(scene, flower, start, random, {
+    petals: 5, width: .38, color: 'forgetMeNot', center: 'pollen', upBias: .55,
+  });
+}
+
+function addBluebell(scene, bell, start) {
+  const face = flowerFace(bell, -2.35);
+  const growth = addGrowth(scene, bell, start, .24);
+  for (let row = 0; row <= 18; row += 1) {
+    const progress = row / 18;
+    const flare = Math.max(0, (progress - .66) / .34);
+    const color = progress > .83 ? 'bluebellRim' : 'bluebellDeep';
+    for (let sample = 0; sample < 36; sample += 1) {
+      const angle = sample * TURN / 36;
+      const lobe = .5 + .5 * Math.cos(6 * angle);
+      const radius = bell.size * (.05 + .42 * Math.sin(progress * 1.48) + flare ** 2 * (.08 + .18 * lobe));
+      const length = bell.size * (progress - flare ** 2 * .23 * (1 - lobe));
+      const normal = unit(
+        face.right.x * Math.cos(angle) + face.up.x * Math.sin(angle),
+        face.up.y * Math.sin(angle),
+        face.right.z * Math.cos(angle) + face.up.z * Math.sin(angle),
+      );
+      scene.points.push({
+        x: bell.x + normal.x * radius + face.normal.x * length,
+        y: bell.y + normal.y * radius + face.normal.y * length,
+        z: bell.z + normal.z * radius + face.normal.z * length,
+        normal, color, shade: .34 + .28 * progress + .10 * lobe, growth,
+      });
+    }
+  }
+}
+
+function buildHydrangeas(scene, random) {
+  const heads = [
+    { x: -.34, y: .56, z: .31, size: .34, tilt: -.8 },
+    { x: .36, y: .58, z: .23, size: .33, tilt: .7 },
+    { x: .03, y: .35, z: .53, size: .29, tilt: .15 },
+    { x: -.34, y: .48, z: -.33, size: .31, tilt: -2.3 },
+    { x: .33, y: .51, z: -.36, size: .32, tilt: 2.4 },
+  ];
+  const spires = [
+    { x: -.43, y: .75, z: -.12, size: .49, tilt: -1.4 },
+    { x: -.18, y: .83, z: -.25, size: .48, tilt: -2.5 },
+    { x: .07, y: .85, z: .03, size: .47, tilt: .1 },
+    { x: .28, y: .77, z: -.22, size: .44, tilt: 2.3 },
+    { x: .49, y: .71, z: .03, size: .41, tilt: 1.5 },
+  ];
+  heads.forEach((head, index) => {
+    const start = .025 + index * .022;
+    addStem(scene, head, index, start, random, { leafColor: 'blueLeaf', leafCount: 2 });
+    addHydrangea(scene, head, start + STEM_SPAN, random);
+  });
+  spires.forEach((spire, index) => {
+    const start = .06 + index * .02;
+    addStem(scene, spire, index, start, random, { leafColor: 'blueLeaf', leafCount: 1 });
+    addLupine(scene, spire, start + STEM_SPAN, random, {
+      color: 'delphiniumDeep', tip: 'delphiniumSky', tiers: 9, slim: .78,
+    });
+  });
+  for (let accent = 0; accent < 6; accent += 1) {
+    const tilt = accent * TURN / 6 + .28;
+    const flower = { x: .67 * Math.sin(tilt), y: .18 + random() * .16, z: .67 * Math.cos(tilt), size: .13, tilt };
+    const start = .12 + accent * .026;
+    addStem(scene, flower, accent, start, random, { leafColor: 'blueLeaf', leafCount: 1 });
+    addForgetMeNot(scene, flower, start + STEM_SPAN, random);
+  }
+  addTie(scene.points, 'blueRibbon', 3, .13);
+  addSparks(scene.points, random, 'hydrangeaMist', 20, .17);
+}
+
+function buildBluebells(scene, random) {
+  const stems = [
+    { x: -.57, y: .91, z: .17, tilt: -1.2 },
+    { x: -.30, y: 1.22, z: -.34, tilt: -2.4 },
+    { x: -.14, y: 1.08, z: .36, tilt: -.5 },
+    { x: .21, y: 1.15, z: .35, tilt: .55 },
+    { x: .24, y: 1.04, z: -.37, tilt: 2.6 },
+    { x: .57, y: .88, z: .08, tilt: 1.4 },
+  ];
+  stems.forEach((stem, index) => {
+    const start = .03 + index * .019;
+    addStem(scene, stem, index, start, random, { leafColor: 'blueLeaf', leafStyle: 'sword', leafCount: 3 });
+    for (let blossom = 0; blossom < 4; blossom += 1) {
+      const progress = .59 + blossom * .135;
+      const branch = stemAt(stem, progress);
+      const side = blossom % 2 === 0 ? -1 : 1;
+      const tilt = stem.tilt + side * .88;
+      const reach = .20 - blossom * .016;
+      const bell = {
+        x: branch.x + reach * Math.sin(tilt),
+        y: branch.y - .055,
+        z: branch.z + reach * Math.cos(tilt),
+        size: .26 - blossom * .022 + random() * .025,
+        tilt,
+      };
+      const branchStart = start + STEM_SPAN * progress;
+      addWoodSegment(scene.points, branch, bell, .008, .005, { x: 0, y: .085, z: 0 },
+        branchStart, .08, 'stem');
+      addBluebell(scene, bell, branchStart + .08);
+    }
+  });
+  for (let spray = 0; spray < 5; spray += 1) {
+    const tilt = spray * TURN / 5 + .36;
+    const tip = { x: .57 * Math.sin(tilt), y: .33 + random() * .20, z: .57 * Math.cos(tilt), tilt };
+    const start = .12 + spray * .022;
+    addStem(scene, tip, spray, start, random, { leafColor: 'blueLeaf', leafCount: 1 });
+    for (let blossom = 0; blossom < 3; blossom += 1) {
+      const branch = stemAt(tip, .78 + blossom * .10);
+      const angle = tilt + (blossom - 1) * 1.3;
+      const flower = {
+        x: branch.x + .13 * Math.sin(angle),
+        y: branch.y + .075,
+        z: branch.z + .13 * Math.cos(angle),
+        size: .105 + random() * .032,
+        tilt: angle,
+      };
+      const branchStart = start + STEM_SPAN + blossom * .035;
+      addWoodSegment(scene.points, branch, flower, .006, .004, { x: 0, y: -.024, z: 0 },
+        branchStart, .06, 'stem');
+      addForgetMeNot(scene, flower, branchStart + .06, random);
+    }
+  }
+  addTie(scene.points, 'blueRibbon', 3, .13);
+}
+
 const PRESETS = {
   wildflower: buildWildflower,
   roses: buildRoses,
@@ -794,6 +978,8 @@ const PRESETS = {
   tulips: buildTulips,
   sakura: buildSakura,
   lilies: buildLilies,
+  hydrangeas: buildHydrangeas,
+  bluebells: buildBluebells,
 };
 
 export const BOUQUET_3D_PRESETS = Object.keys(PRESETS);

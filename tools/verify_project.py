@@ -25,8 +25,12 @@ for name in sfx_names:
     assert clip.is_file() and clip.stat().st_size > 0, f'Missing or empty sound effect: {clip.relative_to(root)}'
 
 config = (root / 'js/config.js').read_text(encoding='utf-8')
-for preset in ('wildflower', 'roses', 'sunflowers', 'tulips', 'sakura', 'lilies', 'ascii-garden', 'minimal-svg'):
-    assert preset in config, f'Missing bouquet preset in config.js: {preset}'
+bouquet_presets = (
+    'hydrangeas', 'bluebells', 'wildflower', 'roses', 'sunflowers',
+    'tulips', 'sakura', 'lilies', 'ascii-garden', 'minimal-svg',
+)
+for preset in bouquet_presets:
+    assert f"id: '{preset}'" in config, f'Missing bouquet preset in config.js: {preset}'
 music_settings = config.split('  music: {', 1)[1].split('  },', 1)[0]
 assert 'enabled: false' in music_settings, 'Music should default to off in the public template'
 
@@ -62,4 +66,5 @@ else:
         subprocess.run(['node', '--check', str(file)], check=True)
     print('JavaScript syntax passed')
 
-print(f'Static checks & privacy guard passed ({len(required)} required files, {len(sfx_names)} sound effects, 8 bouquet presets).')
+print(f'Static checks & privacy guard passed ({len(required)} required files, '
+      f'{len(sfx_names)} sound effects, {len(bouquet_presets)} bouquet presets).')

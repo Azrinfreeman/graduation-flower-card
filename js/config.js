@@ -4,14 +4,14 @@
  */
 export const cardConfig = {
   // Displayed on the congratulations page.
-  graduateName: 'Alex',
+  graduateName: 'Ahwa',
   senderSignature: 'From someone cheering you on',
 
   // Your personal graduation wish. Use "\n\n" to start a new paragraph.
   // Long messages are automatically split across pages so nothing ever has to scroll.
   graduationMessage:
     "You really did it! Every late night, every tough deadline, and every small step along the way brought you to this moment.\n\n" +
-    "Congratulations, Alex! \u{1F393}\n\n" +
+    "Congratulations, Ahwa! \u{1F393}\n\n" +
     "May this next chapter bring you bold adventures, kind people, and plenty of reasons to smile. Take a breath and be proud of how far you've come.\n\n" +
     "Keep blooming — the best chapters are still ahead.",
 
@@ -53,10 +53,29 @@ export const cardConfig = {
 
   // Ordered bouquet varieties shown on the last page. The first item blooms first.
   // Styles:
-  //   '3d'    — rotating 3D text-character bouquet (presets: 'wildflower', 'roses', 'sunflowers', 'tulips', 'sakura', 'lilies')
+  //   '3d'    — rotating 3D text-character bouquet
+  //             presets: 'hydrangeas', 'bluebells', 'wildflower', 'roses', 'sunflowers', 'tulips', 'sakura', 'lilies'
   //   'ascii' — detailed 2D text-character bouquet (mix: 'lily', 'rose', 'daisy', 'tulip')
   //   'svg'   — minimal illustrated vector bouquet
   bouquetGallery: [
+    {
+      id: 'hydrangeas',
+      name: 'Blue Hydrangeas',
+      style: '3d',
+      preset: 'hydrangeas',
+      seed: 41,
+      colors: {},
+      spinSpeed: .35,
+    },
+    {
+      id: 'bluebells',
+      name: 'Bluebell Cascade',
+      style: '3d',
+      preset: 'bluebells',
+      seed: 47,
+      colors: {},
+      spinSpeed: .35,
+    },
     {
       id: 'wildflower',
       name: 'Wildflower Meadow',

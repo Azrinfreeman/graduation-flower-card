@@ -1,7 +1,7 @@
 # Assets and Licenses
 
 ## Original code & artwork (MIT License)
-- **3D procedural text-art bouquets** (`js/bouquet3dScene.js`, `js/bouquet3dRenderer.js`, `js/bouquet3dMotion.js`): Wildflower Meadow, Velvet Roses, Sunflowers & Daisies, Spring Tulips, Sakura Branch, and Lilies & Lavender — all generated mathematically in original JavaScript with no images or external libraries.
+- **3D procedural text-art bouquets** (`js/bouquet3dScene.js`, `js/bouquet3dRenderer.js`, `js/bouquet3dMotion.js`): Blue Hydrangeas, Bluebell Cascade, Wildflower Meadow, Velvet Roses, Sunflowers & Daisies, Spring Tulips, Sakura Branch, and Lilies & Lavender — all generated mathematically in original JavaScript with no images or external libraries.
 - **2D ASCII text-art bouquet** (`js/flowerShapes.js`, `js/asciiBouquet.js`): original canvas vector painters converted to text characters.
 - **Minimal vector SVG bouquet** (`index.html`, `css/animations.css`) and `assets/icons/favicon.svg`: original inline SVG.
 

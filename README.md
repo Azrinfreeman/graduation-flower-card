@@ -18,22 +18,24 @@ Works on phones and desktops. Turn your sound on for the effects.
 2. **Two questions.** Write your own inside jokes. The wrong answer runs away from the pointer or finger, then gives up after a few tries, so nobody gets stuck.
 3. **Congratulations.** The name appears with a burst of text-character confetti.
 4. **Your message.** It types out at a readable size and splits into pages on small screens, so nothing ever scrolls.
-5. **The bouquet.** Flowers bloom on the last page. Visitors use **← / →** to try all eight styles, and can drag the six 3D ones to spin them.
+5. **The bouquet.** Flowers bloom on the last page. Visitors use **← / →** to try all ten styles, and can drag the eight 3D ones to spin them.
 
-## Eight bouquet styles
+## Ten bouquet styles
 
-![All eight bouquet styles](docs/images/bouquet-styles.jpg)
+![The eight styles from Wildflower Meadow through Minimal Vector](docs/images/bouquet-styles.jpg)
 
 | # | Style | Look |
 |---|---|---|
-| 1 | Wildflower Meadow | 3D poppies, daisies, cornflowers, lupines and lilies |
-| 2 | Velvet Roses | 3D layered roses with baby's breath |
-| 3 | Sunflowers & Daisies | 3D sunflowers with chamomile daisies |
-| 4 | Spring Tulips | 3D cupped tulips with long leaves |
-| 5 | Sakura Branch | 3D branching cherry blossoms with falling petals |
-| 6 | Lilies & Lavender | 3D lilies, lavender spikes and baby's breath |
-| 7 | Text-Art Garden | Detailed flat bouquet in text characters |
-| 8 | Minimal Vector | Simple animated SVG illustration |
+| 1 | Blue Hydrangeas | 3D hydrangea clusters, delphinium spires and forget-me-nots |
+| 2 | Bluebell Cascade | 3D drooping bluebells and sprays of forget-me-nots |
+| 3 | Wildflower Meadow | 3D poppies, daisies, cornflowers, lupines and lilies |
+| 4 | Velvet Roses | 3D layered roses with baby's breath |
+| 5 | Sunflowers & Daisies | 3D sunflowers with chamomile daisies |
+| 6 | Spring Tulips | 3D cupped tulips with long leaves |
+| 7 | Sakura Branch | 3D branching cherry blossoms with falling petals |
+| 8 | Lilies & Lavender | 3D lilies, lavender spikes and baby's breath |
+| 9 | Text-Art Garden | Detailed flat bouquet in text characters |
+| 10 | Minimal Vector | Simple animated SVG illustration |
 
 The 3D styles are point clouds rendered as coloured text characters on a canvas, and they turn on their own.
 
@@ -59,11 +61,13 @@ Download or fork this repository, then edit **[`js/config.js`](js/config.js)**:
 | `questions` | Your own fun questions, options, and `correctAnswer` |
 | `runawayWrongAnswer` | Toggle `enabled`, dodge count (`giveUpAfter`), hint glow (`hintAfter`), and tease messages |
 | `bouquetPicker.enabled` | `true` lets visitors click **← / →** to browse all bouquets; `false` locks to the first bouquet |
-| `bouquetGallery` | Reorder, remove, or recolor any of the 8 bouquet styles (the first entry blooms first) |
+| `bouquetGallery` | Reorder, remove, or recolor any of the 10 bouquet styles (the first entry blooms first) |
 | `sfx` | Set `enabled: false` to turn off effects, or change a path in `files` to use your own licensed clip |
 | `music` | Set `enabled: true`, place your MP3 in `assets/audio/`, and set `src` and `note` |
 
 To change colors or typography, edit the CSS variables at the top of [`css/main.css`](css/main.css).
+
+To recolor a 3D bouquet, use its entry's `colors` object in [`js/config.js`](js/config.js). For example, set `colors: { bluebellRim: '#7ca8ff' }` on Bluebell Cascade to change its petal rims. The available color keys are in `DEFAULT_COLORS` in [`js/bouquet3dScene.js`](js/bouquet3dScene.js).
 
 ### Adding your own background song
 

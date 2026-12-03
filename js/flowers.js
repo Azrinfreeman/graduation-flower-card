@@ -2,7 +2,7 @@
  * flowers.js — manages the bouquet gallery on the last page of the card.
  *
  * Supports three rendering styles in `cardConfig.bouquetGallery`:
- *   '3d'    — interactive, rotating 3D text-character bouquet (6 floral presets in bouquet3dScene.js)
+ *   '3d'    — interactive, rotating 3D text-character bouquet (8 floral presets in bouquet3dScene.js)
  *   'ascii' — detailed 2D text-character bouquet (asciiBouquet.js + flowerShapes.js)
  *   'svg'   — illustrated vector bouquet animated with CSS (animations.css)
  *

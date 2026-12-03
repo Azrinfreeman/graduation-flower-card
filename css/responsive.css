@@ -23,6 +23,11 @@
   .bouquet-picker { gap: 8px; }
 }
 
+@media (max-width: 599px), (max-height: 540px) and (orientation: landscape) {
+  /* Reserve two lines so the canvas keeps its size while browsing names of different lengths. */
+  .picker-label { white-space: normal; overflow-wrap: break-word; text-align: center; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+}
+
 @media (max-height: 340px) and (orientation: landscape) {
   .end-note { font-size: .85rem; line-height: 1.3; }
   .fine-print { display: none; }
